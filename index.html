@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SNABB · Flatpack Time Trial</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230058a3'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='17' fill='%23ffdb00'/%3E%3Ctext x='32' y='40' font-size='22' font-weight='900' text-anchor='middle' fill='%230058a3' font-family='Verdana'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-tl panel">
+      <div class="hud-track" id="hudTrack"></div>
+      <div class="hud-lap">LAP <b id="hudLap">1</b><span>/3</span></div>
+      <div class="hud-time" id="hudTime">0:00.000</div>
+      <div class="hud-gap" id="hudGap"></div>
+      <div class="hud-best">BEST LAP <b id="hudBest">–</b></div>
+    </div>
+    <div class="hud-tr panel" id="hudMedals"></div>
+    <div class="hud-center">
+      <div id="countdown"></div>
+      <div id="delta"></div>
+      <div id="banner"></div>
+      <div id="wrongway">WRONG WAY ↺</div>
+    </div>
+    <div class="hud-bl"><canvas id="minimap" width="220" height="220"></canvas></div>
+    <div class="hud-br panel">
+      <div class="hud-speed"><span id="hudSpeed">0</span><small>km/h</small></div>
+      <div class="drift-meter"><div id="driftFill"></div></div>
+      <div class="drift-label" id="driftLabel">DRIFT</div>
+    </div>
+    <div class="hud-hint" id="hudHint"></div>
+  </div>
+
+  <section id="scr-title" class="screen">
+    <div class="title-wrap">
+      <div class="logo"><span>SNABB</span></div>
+      <div class="tagline">A flatpack time trial · 3 tracks · beat your ghost</div>
+      <div class="press" id="pressStart">Press <b>Enter</b> or <b>✕</b> to start</div>
+    </div>
+  </section>
+
+  <section id="scr-select" class="screen">
+    <div class="select-wrap">
+      <header class="select-head">
+        <div class="logo small"><span>SNABB</span></div>
+        <div class="points" id="pointsBox"></div>
+      </header>
+      <h2>Choose a track</h2>
+      <div class="cards" id="trackCards"></div>
+      <h2>Choose your ride</h2>
+      <div class="skins" id="skinCards"></div>
+      <div class="controls-panel" id="controlsPanel">
+        <div id="controlsToggleSlot"></div>
+        <div class="controls-collapse" id="controlsCollapse">
+          <div class="controls-inner">
+            <div class="row-buttons" id="optButtons"></div>
+            <div class="controls" id="controlsHelp"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-pause" class="screen dim">
+    <div class="menu-box">
+      <h2>Paused</h2>
+      <div class="vlist" id="pauseList"></div>
+    </div>
+  </section>
+
+  <section id="scr-results" class="screen dim">
+    <div class="results-box" id="resultsBox"></div>
+  </section>
+
+  <div id="toast"></div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/trackdefs.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/tracks.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
