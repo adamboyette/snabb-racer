@@ -6,11 +6,11 @@
   const THEMES = {
     market: {
       sky: 0xc9d3dc, fog: [150, 520], hemi: [0xffffff, 0x7d8590, 1.15], sun: 1.5,
-      ground: 'concrete', road: '#4f545b', apron: '#7d8288',
+      ground: 'grass', road: '#4f545b', apron: '#7d8288',
     },
     showroom: {
       sky: 0xefe5d6, fog: [150, 520], hemi: [0xfff8ee, 0x9c8a72, 1.2], sun: 1.35,
-      ground: 'wood', road: '#6f7378', apron: '#d8cbb4',
+      ground: 'grass', road: '#6f7378', apron: '#d8cbb4',
     },
     bistro: {
       sky: 0x8fc8ff, fog: [180, 650], hemi: [0xddeeff, 0x557a3a, 1.05], sun: 1.8,
@@ -411,8 +411,28 @@
     mergeStatic(scenery);
     group.add(scenery);
 
+    // Tall colourful trees on the horizon. They live on FAR_LAYER so game.js can blur them.
+    const far = new T3.Group();
+    const farMin = T.wallIn + 95, farMax = T.wallIn + 260;
+    for (let planted = 0, tries = 0; planted < 150 && tries < 4000; tries++) {
+      const x = minX - farMax + Math.random() * (maxX - minX + farMax * 2);
+      const z = minZ - farMax + Math.random() * (maxZ - minZ + farMax * 2);
+      if (Math.abs(x - cx) > 760 || Math.abs(z - cz) > 760) continue;
+      let near = Infinity;
+      for (let i = 0; i < T.N; i += 6) near = Math.min(near, Math.hypot(x - T.px[i], z - T.pz[i]));
+      if (near < farMin || near > farMax) continue;
+      const t = P.farTree();
+      t.position.set(x, 0, z);
+      far.add(t);
+      planted++;
+    }
+    mergeStatic(far);
+    far.traverse((o) => { o.layers.set(FAR_LAYER); o.castShadow = false; });
+    group.add(far);
+
     return { group, theme, bounds, dynamic };
   }
 
-  root.TrackBuilder = { THEMES, buildTrackScene };
+  const FAR_LAYER = 1;
+  root.TrackBuilder = { THEMES, FAR_LAYER, buildTrackScene };
 })(window);

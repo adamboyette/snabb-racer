@@ -12,6 +12,7 @@ Double-click `index.html` (Chrome or Edge recommended for PlayStation controller
 - **Drift-boost**: hold drift while turning. The sparks turn blue, then orange, and releasing gives a boost (a bigger one after orange).
 - **Your car**: STADSBIL, a yellow flat-pack city pod with a smoked-glass cabin and white cross-hub wheels.
 - **Unlockable rides**: KORV (hot dog), PLATTPAKET (flatpack) and GULD STADSBIL, earned with medal points.
+- **Horizon trees**: tall, colourful low-poly trees ring every track. They're drawn on their own render layer and softly blurred.
 
 | Action | Keyboard | PlayStation controller |
 | --- | --- | --- |
