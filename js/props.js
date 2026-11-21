@@ -359,38 +359,6 @@
     return g;
   };
 
-  // Tall, colourful low-poly tree for the horizon (20-45 units high).
-  const FAR_TREE_COLORS = [0xff4f9a, 0xff8a1f, 0xffd21f, 0x2ec4b6, 0x8a5cf6, 0xe63946, 0x7bd23a, 0x3a86ff];
-  Props.farTree = function () {
-    const g = new T3.Group();
-    const H = 20 + Math.random() * 25;
-    const leaf = mat(FAR_TREE_COLORS[Math.floor(Math.random() * FAR_TREE_COLORS.length)], { flatShading: true, roughness: 0.9 });
-    const bark = mat(0x5a3d2b, { flatShading: true, roughness: 1 });
-    const add = (geo, m, y) => { const o = mesh(geo, m, false); o.position.y = y; g.add(o); return o; };
-    const kind = Math.random();
-    if (kind < 0.4) {
-      // stacked-cone pine
-      add(new T3.CylinderGeometry(0.5, 0.8, H * 0.3, 5), bark, H * 0.15);
-      const tiers = 3;
-      for (let k = 0; k < tiers; k++) {
-        const r = H * (0.26 - k * 0.06), h = H * 0.38;
-        add(new T3.ConeGeometry(r, h, 6), leaf, H * 0.22 + k * H * 0.22 + h / 2).rotation.y = k * 0.5;
-      }
-    } else if (kind < 0.75) {
-      // lollipop
-      add(new T3.CylinderGeometry(0.45, 0.7, H * 0.55, 5), bark, H * 0.275);
-      const crown = add(new T3.IcosahedronGeometry(H * 0.2, 0), leaf, H * 0.72);
-      crown.scale.y = 1.4;
-      crown.rotation.y = Math.random() * Math.PI;
-    } else {
-      // slim cypress
-      add(new T3.CylinderGeometry(0.4, 0.6, H * 0.2, 5), bark, H * 0.1);
-      const crown = add(new T3.OctahedronGeometry(H * 0.13, 0), leaf, H * 0.58);
-      crown.scale.y = 3.1;
-    }
-    return g;
-  };
-
   Props.priceTag = function (name, price) {
     const g = new T3.Group();
     g.add(box(0.2, 4.5, 0.2, mat(0x444444), 0, 2.25, 0));

@@ -82,97 +82,11 @@
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
-  // ---------- distant-tree blur ----------
-  // Horizon trees (FAR_LAYER) are rendered offscreen, softly blurred at half resolution, then
-  // composited with their own depth so nearer scenery still hides them.
-  const FAR_LAYER = TrackBuilder.FAR_LAYER;
-  hemi.layers.enable(FAR_LAYER);
-  sun.layers.enable(FAR_LAYER);
-  renderer.setClearColor(0x000000, 0);
-  const rtOpts = { type: T3.HalfFloatType, minFilter: T3.LinearFilter, magFilter: T3.LinearFilter };
-  const farRT = new T3.WebGLRenderTarget(1, 1, Object.assign({ depthTexture: new T3.DepthTexture(1, 1) }, rtOpts));
-  const blurA = new T3.WebGLRenderTarget(1, 1, rtOpts);
-  const blurB = new T3.WebGLRenderTarget(1, 1, rtOpts);
-  const postCam = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const quadVS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-  const blurMat = new T3.ShaderMaterial({
-    uniforms: { tMap: { value: null }, dir: { value: new T3.Vector2() } },
-    vertexShader: quadVS,
-    fragmentShader: `
-      uniform sampler2D tMap; uniform vec2 dir; varying vec2 vUv;
-      void main() {
-        vec4 c = texture2D(tMap, vUv) * 0.2270270;
-        c += (texture2D(tMap, vUv + dir * 1.3846154) + texture2D(tMap, vUv - dir * 1.3846154)) * 0.3162162;
-        c += (texture2D(tMap, vUv + dir * 3.2307692) + texture2D(tMap, vUv - dir * 3.2307692)) * 0.0702703;
-        gl_FragColor = c;
-      }`,
-    depthTest: false, depthWrite: false, toneMapped: false,
-  });
-  const compMat = new T3.ShaderMaterial({
-    uniforms: { tBlur: { value: blurB.texture }, tDepth: { value: farRT.depthTexture }, px: { value: new T3.Vector2() } },
-    vertexShader: quadVS,
-    fragmentShader: `
-      uniform sampler2D tBlur; uniform sampler2D tDepth; uniform vec2 px; varying vec2 vUv;
-      void main() {
-        vec4 c = texture2D(tBlur, vUv);
-        if (c.a < 0.004) discard;
-        // nearest tree depth under the blur footprint, so the soft halo is occluded like the tree
-        float d = 1.0;
-        for (int x = -2; x <= 2; x++)
-          for (int y = -2; y <= 2; y++)
-            d = min(d, texture2D(tDepth, vUv + vec2(float(x), float(y)) * px * 4.0).x);
-        gl_FragDepth = d;
-        gl_FragColor = vec4(c.rgb / c.a, c.a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthTest: true, depthWrite: false,
-  });
-  const postQuad = new T3.Mesh(new T3.PlaneGeometry(2, 2), blurMat);
-  postQuad.frustumCulled = false;
-  const postScene = new T3.Scene();
-  postScene.add(postQuad);
-  const postPass = (material, target) => {
-    postQuad.material = material;
-    renderer.setRenderTarget(target);
-    renderer.render(postScene, postCam);
-  };
-
-  function renderFrame() {
-    renderer.render(scene, camera);
-    const bg = scene.background;
-    scene.background = null;
-    camera.layers.set(FAR_LAYER);
-    renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(farRT);
-    renderer.render(scene, camera);
-    renderer.shadowMap.autoUpdate = true;
-    camera.layers.set(0);
-    scene.background = bg;
-
-    blurMat.uniforms.tMap.value = farRT.texture;
-    blurMat.uniforms.dir.value.set(1 / blurA.width, 0);
-    postPass(blurMat, blurA);
-    blurMat.uniforms.tMap.value = blurA.texture;
-    blurMat.uniforms.dir.value.set(0, 1 / blurA.height);
-    postPass(blurMat, blurB);
-
-    renderer.autoClear = false;
-    postPass(compMat, null);
-    renderer.autoClear = true;
-  }
-
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const size = renderer.getDrawingBufferSize(new T3.Vector2());
-    farRT.setSize(size.x, size.y);
-    const hw = Math.max(1, Math.round(size.x / 2)), hh = Math.max(1, Math.round(size.y / 2));
-    blurA.setSize(hw, hh);
-    blurB.setSize(hw, hh);
-    compMat.uniforms.px.value.set(1 / size.x, 1 / size.y);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -1009,7 +923,7 @@
     Sound.engine(Math.abs(c.vF) / SIM.CAR.maxSpeed, racingish ? Input.state.throttle : 0, c.drifting, c.boost > 0, racingish || (G.state === 'results' && !Menu.id));
     if (racingish || G.state === 'paused') updateHud(dt);
 
-    renderFrame();
+    renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
 

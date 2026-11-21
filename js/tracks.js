@@ -411,28 +411,8 @@
     mergeStatic(scenery);
     group.add(scenery);
 
-    // Tall colourful trees on the horizon. They live on FAR_LAYER so game.js can blur them.
-    const far = new T3.Group();
-    const farMin = T.wallIn + 95, farMax = T.wallIn + 260;
-    for (let planted = 0, tries = 0; planted < 150 && tries < 4000; tries++) {
-      const x = minX - farMax + Math.random() * (maxX - minX + farMax * 2);
-      const z = minZ - farMax + Math.random() * (maxZ - minZ + farMax * 2);
-      if (Math.abs(x - cx) > 760 || Math.abs(z - cz) > 760) continue;
-      let near = Infinity;
-      for (let i = 0; i < T.N; i += 6) near = Math.min(near, Math.hypot(x - T.px[i], z - T.pz[i]));
-      if (near < farMin || near > farMax) continue;
-      const t = P.farTree();
-      t.position.set(x, 0, z);
-      far.add(t);
-      planted++;
-    }
-    mergeStatic(far);
-    far.traverse((o) => { o.layers.set(FAR_LAYER); o.castShadow = false; });
-    group.add(far);
-
     return { group, theme, bounds, dynamic };
   }
 
-  const FAR_LAYER = 1;
-  root.TrackBuilder = { THEMES, FAR_LAYER, buildTrackScene };
+  root.TrackBuilder = { THEMES, buildTrackScene };
 })(window);
